@@ -1,0 +1,71 @@
+/* 基础页面样式 - 樱花粉主题 */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #ffe4e1; /* 浅樱花粉背景 */
+    color: #d81b60; /* 深玫瑰粉色文字 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+/* 游戏主容器 */
+.game-container {
+    text-align: center;
+    background-color: #fff0f5; /* 极浅的薰衣草粉 */
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(216, 27, 96, 0.15); /* 柔和的粉色阴影 */
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 28px;
+    text-shadow: 1px 1px 2px rgba(216, 27, 96, 0.2);
+}
+
+/* 计分板样式 */
+.score-board {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #c2185b; /* 稍深的紫粉色 */
+}
+
+/* 画布样式 */
+#gameCanvas {
+    background-color: #fdf5f6; /* 画布底色 */
+    border: 3px solid #f06292; /* 亮粉色边框 */
+    border-radius: 8px;
+}
+
+/* 控制说明区 */
+.controls {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #ad1457;
+}
+
+/* 按钮样式 */
+button {
+    margin-top: 15px;
+    padding: 10px 25px;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: #ff6b81; /* 玫瑰粉色按钮 */
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px rgba(255, 107, 129, 0.3);
+}
+
+button:hover {
+    background-color: #e84363; /* 悬停加深 */
+    transform: translateY(-2px); /* 悬停有上浮效果 */
+    box-shadow: 0 6px 8px rgba(232, 67, 99, 0.4);
+}
