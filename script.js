@@ -23,7 +23,7 @@ let gameSpeed = 150; // 游戏速度：数字越小，蛇跑得越快(毫秒)
 // 初始化最高分显示
 highScoreElement.innerText = highScore;
 
-// 4. 初始化/重置游戏
+// 4. 初始化/重置游戏数据（只准备数据，不启动计时器）
 function initGame() {
     // 初始蛇身（3节，位于画布左上角区域）
     snake = [
@@ -37,13 +37,17 @@ function initGame() {
     scoreElement.innerText = score;
     generateFood();
     
-    // 清除之前的定时器，防止多次点击重新开始导致游戏加速
+    // 清除之前的定时器，防止多次点击开始导致游戏加速
     if (gameInterval) clearInterval(gameInterval);
+    
+    // 立即绘制一次，让页面能看到静止的蛇
+    draw(); 
+}
+
+// 4.1 正式启动游戏（开始计时循环，游戏逻辑从这里才真正运行）
+function startGame() {
     // 启动游戏循环，每隔 gameSpeed 毫秒执行一次 update
     gameInterval = setInterval(update, gameSpeed);
-    
-    // 立即绘制一次，让页面一打开就能看到蛇
-    draw(); 
 }
 
 // 5. 生成随机食物（防止生成在蛇身上）
@@ -161,10 +165,11 @@ function gameOver() {
     }, 100);
 }
 
-// 10. 绑定重新开始按钮
+// 10. 绑定开始按钮（点击后才正式启动游戏）
 restartBtn.addEventListener('click', () => {
-    initGame();
+    initGame();   // 重置游戏数据并绘制静止画面
+    startGame();  // 启动计时循环，游戏正式开始
 });
 
-// 启动游戏！
+// 页面加载时：只初始化数据并绘制静止画面，不启动计时器、不开始游戏
 initGame();
