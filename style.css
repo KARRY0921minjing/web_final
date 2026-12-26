@@ -81,6 +81,7 @@ h1 {
     background-color: #fdf5f6; /* 画布底色 */
     border: 3px solid #f06292; /* 亮粉色边框 */
     border-radius: 8px;
+    touch-action: none; /* 交由 JS 处理触摸，避免浏览器默认滚动/缩放干扰滑动 */
 }
 
 /* 控制说明区 */

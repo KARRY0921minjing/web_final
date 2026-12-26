@@ -205,33 +205,23 @@ document.addEventListener('keydown', (e) => {
 });
 
 // 8.2 虚拟十字键控制（手机端）
+// 说明：移动端(含微信 WebView)统一用 click 事件最可靠，不依赖 touchstart/preventDefault
 dpadBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
         if (controlMode === 'dpad') {
             setDirection(btn.dataset.dir);
         }
     });
-    // 防止在手机上触发双击缩放或长按选中
-    btn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        if (controlMode === 'dpad') {
-            setDirection(btn.dataset.dir);
-        }
-    }, { passive: false });
 });
 
 // 8.3 滑动控制（手机端备选模式，作用在画布上）
+// 说明：只监听 touchstart/touchend 计算位移，不做 preventDefault，避免微信 WebView 拦截
 canvas.addEventListener('touchstart', (e) => {
     if (controlMode !== 'swipe') return;
     const touch = e.touches[0];
     touchStartX = touch.clientX;
     touchStartY = touch.clientY;
 }, { passive: true });
-
-canvas.addEventListener('touchmove', (e) => {
-    if (controlMode !== 'swipe') return;
-    e.preventDefault(); // 阻止页面滚动
-}, { passive: false });
 
 canvas.addEventListener('touchend', (e) => {
     if (controlMode !== 'swipe') return;
