@@ -3,11 +3,25 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d'); 
 const scoreElement = document.getElementById('score');
 const highScoreElement = document.getElementById('high-score');
+const levelElement = document.getElementById('level');
+const difficultyLabel = document.getElementById('difficulty-label');
 const restartBtn = document.getElementById('restartBtn');
+const diffBtns = document.querySelectorAll('.diff-btn');
+const dpad = document.getElementById('dpad');
+const dpadBtns = document.querySelectorAll('.dpad-btn');
+const modeRadios = document.querySelectorAll('input[name="controlMode"]');
 
 // 2. 游戏基础配置参数
 const gridSize = 20; // 每个方块/圆点占用的网格大小 (20x20像素)
 const tileCount = canvas.width / gridSize; // 画布划分的网格数量 (20x20)
+
+// 难度配置：每个难度有初始速度(毫秒)和每关的加速幅度(毫秒)
+const DIFFICULTIES = {
+    easy:   { label: '简单', baseSpeed: 200, speedUp: 10, foodPerLevel: 5 },
+    normal: { label: '普通', baseSpeed: 150, speedUp: 15, foodPerLevel: 5 },
+    hard:   { label: '困难', baseSpeed: 100, speedUp: 20, foodPerLevel: 5 }
+};
+const MIN_SPEED = 60; // 速度上限（毫秒下限），避免快到无法操作
 
 // 3. 游戏核心变量
 let snake = []; // 蛇身数组
@@ -15,10 +29,19 @@ let food = { x: 0, y: 0 }; // 食物坐标
 let dx = gridSize; // 蛇头X轴速度 (向右)
 let dy = 0; // 蛇头Y轴速度
 let score = 0;
+let level = 1; // 当前关卡
+let foodEaten = 0; // 本关已吃的食物数量
+let difficulty = 'normal'; // 当前难度
 // 读取本地最高分，如果没有则默认为0
 let highScore = localStorage.getItem('sakuraSnakeHighScore') || 0; 
 let gameInterval;
-let gameSpeed = 150; // 游戏速度：数字越小，蛇跑得越快(毫秒)
+let gameSpeed = DIFFICULTIES.normal.baseSpeed; // 游戏速度：数字越小，蛇跑得越快(毫秒)
+
+// 手机端触控变量
+let controlMode = 'dpad'; // 当前控制模式：'dpad'（虚拟方向键）或 'swipe'（滑动）
+let touchStartX = 0;
+let touchStartY = 0;
+const SWIPE_MIN_DIST = 24; // 判定为滑动的最小位移(像素)
 
 // 初始化最高分显示
 highScoreElement.innerText = highScore;
@@ -34,7 +57,12 @@ function initGame() {
     dx = gridSize; // 默认向右侧移动
     dy = 0;
     score = 0;
+    level = 1;
+    foodEaten = 0;
+    gameSpeed = DIFFICULTIES[difficulty].baseSpeed; // 按所选难度设置初始速度
     scoreElement.innerText = score;
+    levelElement.innerText = level;
+    difficultyLabel.innerText = DIFFICULTIES[difficulty].label;
     generateFood();
     
     // 清除之前的定时器，防止多次点击开始导致游戏加速
@@ -47,6 +75,20 @@ function initGame() {
 // 4.1 正式启动游戏（开始计时循环，游戏逻辑从这里才真正运行）
 function startGame() {
     // 启动游戏循环，每隔 gameSpeed 毫秒执行一次 update
+    gameInterval = setInterval(update, gameSpeed);
+}
+
+// 4.2 升级：速度加快、关卡数+1，并刷新计时器
+function levelUp() {
+    level += 1;
+    foodEaten = 0;
+    levelElement.innerText = level;
+
+    // 根据难度逐关加速，但不低于速度上限
+    gameSpeed = Math.max(MIN_SPEED, DIFFICULTIES[difficulty].baseSpeed - (level - 1) * DIFFICULTIES[difficulty].speedUp);
+
+    // 重置计时器，让新速度立即生效
+    clearInterval(gameInterval);
     gameInterval = setInterval(update, gameSpeed);
 }
 
@@ -124,7 +166,13 @@ function update() {
     if (head.x === food.x && head.y === food.y) {
         score += 10; // 吃一个加10分
         scoreElement.innerText = score;
+        foodEaten += 1;
         generateFood(); // 重新生成食物（不删除尾巴，蛇变长）
+
+        // 吃满一定数量后升级
+        if (foodEaten >= DIFFICULTIES[difficulty].foodPerLevel) {
+            levelUp();
+        }
     } else {
         // 没吃到食物，去掉尾巴，保持长度不变
         snake.pop();
@@ -134,18 +182,81 @@ function update() {
     draw();
 }
 
-// 8. 键盘控制逻辑
-document.addEventListener('keydown', (e) => {
+// 8. 方向控制：统一的转向函数（键盘、虚拟键、滑动都调用它）
+function setDirection(dir) {
     // 防止直接反向（比如正在往右走时，不能直接按左键）
-    if (e.key === 'ArrowUp' && dy !== gridSize) {
+    if (dir === 'up' && dy !== gridSize) {
         dx = 0; dy = -gridSize;
-    } else if (e.key === 'ArrowDown' && dy !== -gridSize) {
+    } else if (dir === 'down' && dy !== -gridSize) {
         dx = 0; dy = gridSize;
-    } else if (e.key === 'ArrowLeft' && dx !== gridSize) {
+    } else if (dir === 'left' && dx !== gridSize) {
         dx = -gridSize; dy = 0;
-    } else if (e.key === 'ArrowRight' && dx !== -gridSize) {
+    } else if (dir === 'right' && dx !== -gridSize) {
         dx = gridSize; dy = 0;
     }
+}
+
+// 8.1 键盘控制逻辑（电脑端，保留不变）
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') setDirection('up');
+    else if (e.key === 'ArrowDown') setDirection('down');
+    else if (e.key === 'ArrowLeft') setDirection('left');
+    else if (e.key === 'ArrowRight') setDirection('right');
+});
+
+// 8.2 虚拟十字键控制（手机端）
+dpadBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        if (controlMode === 'dpad') {
+            setDirection(btn.dataset.dir);
+        }
+    });
+    // 防止在手机上触发双击缩放或长按选中
+    btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (controlMode === 'dpad') {
+            setDirection(btn.dataset.dir);
+        }
+    }, { passive: false });
+});
+
+// 8.3 滑动控制（手机端备选模式，作用在画布上）
+canvas.addEventListener('touchstart', (e) => {
+    if (controlMode !== 'swipe') return;
+    const touch = e.touches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+}, { passive: true });
+
+canvas.addEventListener('touchmove', (e) => {
+    if (controlMode !== 'swipe') return;
+    e.preventDefault(); // 阻止页面滚动
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+    if (controlMode !== 'swipe') return;
+    const touch = e.changedTouches[0];
+    const deltaX = touch.clientX - touchStartX;
+    const deltaY = touch.clientY - touchStartY;
+
+    // 位移太小，忽略（防止误触）
+    if (Math.abs(deltaX) < SWIPE_MIN_DIST && Math.abs(deltaY) < SWIPE_MIN_DIST) return;
+
+    // 以位移较大的方向为准
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        setDirection(deltaX > 0 ? 'right' : 'left');
+    } else {
+        setDirection(deltaY > 0 ? 'down' : 'up');
+    }
+});
+
+// 8.4 切换控制模式
+modeRadios.forEach((radio) => {
+    radio.addEventListener('change', () => {
+        controlMode = radio.value;
+        // 滑动模式下隐藏虚拟十字键，方向键模式下显示
+        dpad.style.display = (controlMode === 'dpad') ? 'grid' : 'none';
+    });
 });
 
 // 9. 游戏结束处理
@@ -161,7 +272,7 @@ function gameOver() {
 
     // 延迟100毫秒弹出提示，让玩家反应过来
     setTimeout(() => {
-        alert('游戏结束！🌸\n你的得分是: ' + score);
+        alert('游戏结束！🌸\n你的得分是: ' + score + '\n到达关卡: ' + level);
     }, 100);
 }
 
@@ -169,6 +280,19 @@ function gameOver() {
 restartBtn.addEventListener('click', () => {
     initGame();   // 重置游戏数据并绘制静止画面
     startGame();  // 启动计时循环，游戏正式开始
+});
+
+// 11. 绑定难度选择按钮
+diffBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        // 高亮当前选中的难度
+        diffBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // 记录所选难度，并立即刷新当前难度的初始数据（画面保持静止）
+        difficulty = btn.dataset.diff;
+        initGame();
+    });
 });
 
 // 页面加载时：只初始化数据并绘制静止画面，不启动计时器、不开始游戏

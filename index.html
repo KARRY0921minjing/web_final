@@ -15,12 +15,37 @@
             <span>当前得分: <span id="score">0</span></span>
             <span>最高纪录: <span id="high-score">0</span></span>
         </div>
+
+        <div class="status-board">
+            <span>难度: <span id="difficulty-label">普通</span></span>
+            <span>关卡: <span id="level">1</span></span>
+        </div>
+
+        <!-- 难度选择 -->
+        <div class="difficulty-select">
+            <label>选择难度：</label>
+            <button type="button" class="diff-btn" data-diff="easy">简单</button>
+            <button type="button" class="diff-btn active" data-diff="normal">普通</button>
+            <button type="button" class="diff-btn" data-diff="hard">困难</button>
+        </div>
         
         <!-- 游戏画布，大小在JS中控制 -->
         <canvas id="gameCanvas" width="400" height="400"></canvas>
         
+        <!-- 手机端虚拟方向键（十字键） -->
+        <div class="dpad" id="dpad">
+            <button type="button" class="dpad-btn" data-dir="up">▲</button>
+            <button type="button" class="dpad-btn" data-dir="left">◀</button>
+            <button type="button" class="dpad-btn" data-dir="right">▶</button>
+            <button type="button" class="dpad-btn" data-dir="down">▼</button>
+        </div>
+
         <div class="controls">
-            <p>操作说明：使用键盘的 ⬆ ⬇ ⬅ ➡ 方向键控制移动</p >
+            <p>操作说明：使用键盘的 ⬆ ⬇ ⬅ ➡ 方向键，或在手机上使用下方方向键 / 滑动屏幕控制移动</p >
+            <div class="mode-toggle">
+                <label><input type="radio" name="controlMode" value="dpad" checked> 方向键</label>
+                <label><input type="radio" name="controlMode" value="swipe"> 滑动</label>
+            </div>
             <button id="restartBtn">开始</button>
         </div>
     </div>
