@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>樱花粉贪吃蛇 - Web期末作业</title>
-    <!-- 引入外部CSS文件 -->
-    <link rel="stylesheet" href="style.css">
+    <!-- 引入外部CSS文件（?v=版本号用于强制刷新缓存） -->
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
     <div class="game-container">
@@ -46,11 +46,14 @@
                 <label><input type="radio" name="controlMode" value="dpad" checked> 方向键</label>
                 <label><input type="radio" name="controlMode" value="swipe"> 滑动</label>
             </div>
-            <button id="restartBtn">开始</button>
+            <div class="btn-group">
+                <button id="restartBtn">开始</button>
+                <button id="pauseBtn" class="pause-btn" disabled>暂停</button>
+            </div>
         </div>
     </div>
 
-    <!-- 引入外部JS文件 -->
-    <script src="script.js"></script>
+    <!-- 引入外部JS文件（?v=版本号用于强制刷新缓存） -->
+    <script src="script.js?v=4"></script>
 </body>
 </html>

@@ -173,6 +173,35 @@ button {
     box-shadow: 0 4px 6px rgba(255, 107, 129, 0.3);
 }
 
+/* 开始/暂停按钮组 */
+.btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.btn-group button {
+    margin-top: 0;
+}
+
+/* 暂停按钮：配色略浅，与开始区分；暂停中显示为"继续" */
+.pause-btn {
+    background-color: #aab7c4;
+    box-shadow: 0 4px 6px rgba(170, 183, 196, 0.3);
+}
+
+.pause-btn:hover:not(:disabled) {
+    background-color: #8e9aa8;
+}
+
+.pause-btn:disabled {
+    background-color: #e0e0e0;
+    color: #b0b0b0;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
 button:hover {
     background-color: #e84363; /* 悬停加深 */
     transform: translateY(-2px); /* 悬停有上浮效果 */
@@ -243,9 +272,13 @@ button:hover {
         gap: 14px;
     }
 
-    button#restartBtn {
+    .btn-group {
         margin-top: 12px;
-        padding: 10px 28px;
+        gap: 12px;
+    }
+
+    .btn-group button {
+        padding: 10px 24px;
         font-size: 16px;
     }
 }

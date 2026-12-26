@@ -6,6 +6,7 @@ const highScoreElement = document.getElementById('high-score');
 const levelElement = document.getElementById('level');
 const difficultyLabel = document.getElementById('difficulty-label');
 const restartBtn = document.getElementById('restartBtn');
+const pauseBtn = document.getElementById('pauseBtn');
 const diffBtns = document.querySelectorAll('.diff-btn');
 const dpad = document.getElementById('dpad');
 const dpadBtns = document.querySelectorAll('.dpad-btn');
@@ -43,6 +44,10 @@ let touchStartX = 0;
 let touchStartY = 0;
 const SWIPE_MIN_DIST = 24; // 判定为滑动的最小位移(像素)
 
+// 暂停状态
+let isPaused = false; // 是否处于暂停状态
+let isRunning = false; // 游戏是否正在运行（用于区分"开始"和"重新开始"）
+
 // 初始化最高分显示
 highScoreElement.innerText = highScore;
 
@@ -68,14 +73,43 @@ function initGame() {
     // 清除之前的定时器，防止多次点击开始导致游戏加速
     if (gameInterval) clearInterval(gameInterval);
     
+    // 重置运行/暂停状态和按钮
+    isRunning = false;
+    isPaused = false;
+    pauseBtn.disabled = true;
+    pauseBtn.innerText = '暂停';
+    restartBtn.innerText = '开始';
+
     // 立即绘制一次，让页面能看到静止的蛇
     draw(); 
 }
 
 // 4.1 正式启动游戏（开始计时循环，游戏逻辑从这里才真正运行）
 function startGame() {
+    isRunning = true;
+    isPaused = false;
+    pauseBtn.disabled = false;
+    pauseBtn.innerText = '暂停';
+    restartBtn.innerText = '重新开始';
     // 启动游戏循环，每隔 gameSpeed 毫秒执行一次 update
     gameInterval = setInterval(update, gameSpeed);
+}
+
+// 4.2 暂停/继续游戏
+function togglePause() {
+    if (!isRunning) return; // 未开始则不能暂停
+
+    if (isPaused) {
+        // 继续：重新启动计时器
+        isPaused = false;
+        pauseBtn.innerText = '暂停';
+        gameInterval = setInterval(update, gameSpeed);
+    } else {
+        // 暂停：停止计时器
+        isPaused = true;
+        pauseBtn.innerText = '继续';
+        clearInterval(gameInterval);
+    }
 }
 
 // 4.2 升级：速度加快、关卡数+1，并刷新计时器
@@ -252,6 +286,13 @@ modeRadios.forEach((radio) => {
 // 9. 游戏结束处理
 function gameOver() {
     clearInterval(gameInterval); // 停止游戏循环
+
+    // 重置运行/暂停状态和按钮
+    isRunning = false;
+    isPaused = false;
+    pauseBtn.disabled = true;
+    pauseBtn.innerText = '暂停';
+    restartBtn.innerText = '开始';
     
     // 更新最高分并存入本地存储 localStorage
     if (score > highScore) {
@@ -270,6 +311,11 @@ function gameOver() {
 restartBtn.addEventListener('click', () => {
     initGame();   // 重置游戏数据并绘制静止画面
     startGame();  // 启动计时循环，游戏正式开始
+});
+
+// 10.1 绑定暂停/继续按钮
+pauseBtn.addEventListener('click', () => {
+    togglePause();
 });
 
 // 11. 绑定难度选择按钮
