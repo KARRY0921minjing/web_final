@@ -208,6 +208,56 @@ button:hover {
     box-shadow: 0 6px 8px rgba(232, 67, 99, 0.4);
 }
 
+/* ===== 自定义游戏结束弹窗 ===== */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(216, 27, 96, 0.25); /* 半透明粉色遮罩 */
+    display: none; /* 默认隐藏 */
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.overlay.show {
+    display: flex;
+}
+
+.modal {
+    background-color: #fff0f5;
+    padding: 28px 32px;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(216, 27, 96, 0.3);
+    text-align: center;
+    max-width: 90%;
+}
+
+.modal h2 {
+    margin: 0 0 16px;
+    font-size: 22px;
+    color: #d81b60;
+}
+
+.modal-score {
+    font-size: 18px;
+    font-weight: bold;
+    color: #c2185b;
+    margin: 8px 0;
+}
+
+.modal-level {
+    font-size: 16px;
+    color: #ad1457;
+    margin: 8px 0 20px;
+}
+
+.modal button {
+    margin-top: 4px;
+}
+
 /* ===== 手机端适配：固定各部分字号、间距与布局，与电脑端保持一致 ===== */
 @media (max-width: 520px) {
     body {

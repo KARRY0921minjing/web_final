@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>樱花粉贪吃蛇 - Web期末作业</title>
     <!-- 引入外部CSS文件（?v=版本号用于强制刷新缓存） -->
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
     <div class="game-container">
@@ -31,6 +31,16 @@
         
         <!-- 游戏画布，大小在JS中控制 -->
         <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+        <!-- 自定义游戏结束弹窗（默认隐藏） -->
+        <div class="overlay" id="gameOverOverlay">
+            <div class="modal">
+                <h2>樱花贪吃蛇提醒您：游戏结束！🌸</h2>
+                <p class="modal-score">你的得分是：<span id="finalScore">0</span></p>
+                <p class="modal-level">到达关卡：<span id="finalLevel">1</span></p>
+                <button id="gameOverRestartBtn">再来一局</button>
+            </div>
+        </div>
         
         <!-- 手机端虚拟方向键（十字键） -->
         <div class="dpad" id="dpad">
@@ -54,6 +64,6 @@
     </div>
 
     <!-- 引入外部JS文件（?v=版本号用于强制刷新缓存） -->
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>

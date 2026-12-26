@@ -11,6 +11,10 @@ const diffBtns = document.querySelectorAll('.diff-btn');
 const dpad = document.getElementById('dpad');
 const dpadBtns = document.querySelectorAll('.dpad-btn');
 const modeRadios = document.querySelectorAll('input[name="controlMode"]');
+const gameOverOverlay = document.getElementById('gameOverOverlay');
+const finalScoreEl = document.getElementById('finalScore');
+const finalLevelEl = document.getElementById('finalLevel');
+const gameOverRestartBtn = document.getElementById('gameOverRestartBtn');
 
 // 2. 游戏基础配置参数
 const gridSize = 20; // 每个方块/圆点占用的网格大小 (20x20像素)
@@ -301,14 +305,17 @@ function gameOver() {
         highScoreElement.innerText = highScore;
     }
 
-    // 延迟100毫秒弹出提示，让玩家反应过来
+    // 延迟100毫秒弹出自定义结束提示框，让玩家反应过来
     setTimeout(() => {
-        alert('游戏结束！🌸\n你的得分是: ' + score + '\n到达关卡: ' + level);
+        finalScoreEl.innerText = score;
+        finalLevelEl.innerText = level;
+        gameOverOverlay.classList.add('show');
     }, 100);
 }
 
 // 10. 绑定开始按钮（点击后才正式启动游戏）
 restartBtn.addEventListener('click', () => {
+    gameOverOverlay.classList.remove('show'); // 若结束弹窗还开着，先关闭
     initGame();   // 重置游戏数据并绘制静止画面
     startGame();  // 启动计时循环，游戏正式开始
 });
@@ -316,6 +323,13 @@ restartBtn.addEventListener('click', () => {
 // 10.1 绑定暂停/继续按钮
 pauseBtn.addEventListener('click', () => {
     togglePause();
+});
+
+// 10.2 绑定"再来一局"按钮（关闭弹窗并重新开始）
+gameOverRestartBtn.addEventListener('click', () => {
+    gameOverOverlay.classList.remove('show');
+    initGame();
+    startGame();
 });
 
 // 11. 绑定难度选择按钮
